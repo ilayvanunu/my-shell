@@ -2,6 +2,7 @@
 #include <string.h>
 #include "builtins.h"
 #include "parser.h"
+#include "executor.h"
 
 #define MAX_INPUT_SIZE 1024
 #define MAX_ARGS 64
@@ -60,17 +61,17 @@ int main(void)
         continue;
       }
       // prints the text
-      for (int i = 1; i < argc-1; i++)
+      for (int i = 1; i < argc - 1; i++)
       {
         printf("%s ", argv[i]);
       }
-      printf("%s\n", argv[argc-1]);
+      printf("%s\n", argv[argc - 1]);
     }
 
-    // handle unknown commands
+    // run an external program
     else
     {
-      printf("%s: command not found\n", argv[0]);
+      run_external(argv);
     }
   }
 
