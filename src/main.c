@@ -1,67 +1,8 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
-#include "wrappers.h"
+#include "builtins.h"
 
 #define MAX_INPUT_SIZE 1024
-
-void handle_type_command(char *arg)
-{
-  if (arg == NULL)
-  {
-    printf("type: missing argument\n");
-    return;
-  }
-
-  char *commands[] = {"echo", "exit", "type"};
-  for (size_t i = 0; i < sizeof(commands) / sizeof(commands[0]); i++)
-  {
-    if (strcmp(arg, commands[i]) == 0)
-    {
-      printf("%s is a shell builtin\n", arg);
-      return;
-    }
-  }
-
-  char *env_path = getenv("PATH");
-  if (env_path == NULL)
-  {
-    printf("%s: not found\n", arg);
-    return;
-  }
-  char *path_copy = xstrdup(env_path);
-
-  int found = 0;
-  char *dir = strtok(path_copy, ":");
-  while (dir != NULL)
-  {
-    size_t size = strlen(dir) + strlen(arg) + 2;
-    char *file_path = xmalloc(size);
-    snprintf(file_path, size, "%s/%s", dir, arg);
-    if (access(file_path, X_OK) == 0)
-    {
-      printf("%s is %s\n", arg, file_path);
-      found = 1;
-      free(file_path);
-      break;
-    }
-    else
-    {
-      free(file_path);
-    }
-
-    dir = strtok(NULL, ":");
-  }
-
-  free(path_copy);
-
-  // command not found
-  if (!found)
-  {
-    printf("%s: not found\n", arg);
-  }
-}
 
 int main(void)
 {
