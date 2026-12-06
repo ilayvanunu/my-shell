@@ -1,8 +1,10 @@
 #include <stdio.h>
 #include <string.h>
 #include "builtins.h"
+#include "parser.h"
 
 #define MAX_INPUT_SIZE 1024
+#define MAX_ARGS 64
 
 int main(void)
 {
@@ -24,41 +26,51 @@ int main(void)
     // Remove the newline character from the input
     input[strcspn(input, "\n")] = '\0';
 
-    // Split the input into command and arguments
-    char *command = strtok(input, " ");
-    char *arg = strtok(NULL, "");
-    if (command == NULL)
+    // Parse Input to argv
+    char *argv[MAX_ARGS];
+    int argc = parse_input(input, argv, MAX_ARGS);
+    if (argc == 0)
+    {
       continue;
+    }
+    if (argc < 0)
+    {
+      fprintf(stderr, "too many arguments.\n");
+      continue;
+    }
 
     // exit the shell if the user types "exit"
-    if (strcmp(command, "exit") == 0)
+    if (strcmp(argv[0], "exit") == 0)
     {
       break;
     }
 
     // Handle the "type" command
-    else if (strcmp(command, "type") == 0)
+    else if (strcmp(argv[0], "type") == 0)
     {
-      handle_type_command(arg);
+      handle_type_command(argv[1]);
     }
 
     // Handle the "echo" command
-    else if (strcmp(command, "echo") == 0)
+    else if (strcmp(argv[0], "echo") == 0)
     {
-      if (arg == NULL)
+      if (argv[1] == NULL)
       {
         printf("\n");
+        continue;
       }
-      else
+      // prints the text
+      for (int i = 1; i < argc-1; i++)
       {
-        printf("%s\n", arg);
+        printf("%s ", argv[i]);
       }
+      printf("%s\n", argv[argc-1]);
     }
 
     // handle unknown commands
     else
     {
-      printf("%s: command not found\n", command);
+      printf("%s: command not found\n", argv[0]);
     }
   }
 
