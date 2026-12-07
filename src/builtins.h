@@ -1,8 +1,13 @@
 #ifndef BUILTINS_H
 #define BUILTINS_H
 
-void handle_type_command(const char *arg);
-int builtin_pwd(void);
-int builtin_cd(const char *path);
+typedef int (*builtin_func)(char *argv[]);
+
+builtin_func find_builtin(const char *name);
+int builtin_exit(char *argv[]);
+int builtin_type(char *argv[]);
+int builtin_echo(char *argv[]);
+int builtin_pwd(char *argv[]);
+int builtin_cd(char *argv[]);
 
 #endif

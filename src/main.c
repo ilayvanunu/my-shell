@@ -40,46 +40,14 @@ int main(void)
       continue;
     }
 
-    // exit the shell if the user types "exit"
-    if (strcmp(argv[0], "exit") == 0)
+    // Handle builtins
+    builtin_func f = find_builtin(argv[0]);
+    if (f != NULL)
     {
-      break;
+      f(argv);
     }
 
-    // Handle the "type" command
-    else if (strcmp(argv[0], "type") == 0)
-    {
-      handle_type_command(argv[1]);
-    }
-
-    // Handle the "echo" command
-    else if (strcmp(argv[0], "echo") == 0)
-    {
-      if (argv[1] == NULL)
-      {
-        printf("\n");
-        continue;
-      }
-      // prints the text
-      for (int i = 1; i < argc - 1; i++)
-      {
-        printf("%s ", argv[i]);
-      }
-      printf("%s\n", argv[argc - 1]);
-    }
-
-    
-    else if (strcmp(argv[0], "pwd") == 0)
-    {
-      builtin_pwd();
-    }
-
-    else if (strcmp(argv[0], "cd") == 0)
-    {
-      builtin_cd(argv[1]);
-    }
-
-    // run an external program
+    // Handle external program
     else
     {
       run_external(argv);
