@@ -68,6 +68,17 @@ int main(void)
       printf("%s\n", argv[argc - 1]);
     }
 
+    
+    else if (strcmp(argv[0], "pwd") == 0)
+    {
+      builtin_pwd();
+    }
+
+    else if (strcmp(argv[0], "cd") == 0)
+    {
+      builtin_cd(argv[1]);
+    }
+
     // run an external program
     else
     {
