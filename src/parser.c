@@ -56,6 +56,19 @@ int parse_input(char *input, char *argv[], int max_args)
                     return -1;
                 state = c == '\'' ? STATE_SINGLE_QUOTE : STATE_DOUBLE_QUOTE;
             }
+            else if (c == '\\')
+            {
+                char next_char = *(read + 1);
+                if (next_char != '\0')
+                {
+                    read++;
+                    // Backslash: copy the next character literally
+                    if (start_word(argv, &argc, max_args, &in_word, write) < 0)
+                        return -1;
+                    *write = next_char;
+                    write++;
+                }
+            }
             else
             {
                 // A regular character: start a word if needed, then copy it
@@ -81,10 +94,29 @@ int parse_input(char *input, char *argv[], int max_args)
             break;
 
         case STATE_DOUBLE_QUOTE:
+            // Closing quote
             if (c == '"')
             {
                 state = STATE_NORMAL;
             }
+            // Backslash escapes only \" and \\ here
+            else if (c == '\\')
+            {
+                char next_char = *(read + 1);
+                if (next_char == '"' || next_char == '\\')
+                {
+                    read++;
+                    *write = next_char;
+                    write++;
+                }
+                else
+                {
+                    *write = c;
+                    write++;
+                }
+                
+            }
+            // Anything else is literal
             else
             {   
                 *write = c;
