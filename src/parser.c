@@ -1,21 +1,90 @@
 #include "parser.h"
-#include <string.h>
+#include <stddef.h>
+
+enum parse_state
+{
+    STATE_NORMAL,
+    STATE_SINGLE_QUOTE
+};
+
+// Starts a new word at `write` unless one is already open.
+// Returns 0 on success, or -1 if there is no room left in argv
+// (one slot is always kept for the terminating NULL).
+static int start_word(char *argv[], int *argc, int max_args, int *in_word, char *write)
+{
+    if (*in_word)
+        return 0;
+
+    if (*argc >= max_args - 1)
+        return -1;
+
+    argv[*argc] = write;
+    (*argc)++;
+    *in_word = 1;
+    return 0;
+}
 
 int parse_input(char *input, char *argv[], int max_args)
 {
+    enum parse_state state = STATE_NORMAL;
     int argc = 0;
-    char *word = strtok(input, " \t");
+    int in_word = 0;     // has the current word started?
+    char *write = input; // where the next kept character goes (never ahead of read)
 
-    while (word != NULL) 
+    for (char *read = input; *read != '\0'; read++)
     {
-        if (argc >= max_args - 1)
-            return -1;
+        char c = *read;
 
-        argv[argc] = word;
-        argc++;
+        switch (state)
+        {
+        case STATE_NORMAL:
+            if (c == ' ' || c == '\t')
+            {
+                // A space ends the current word, if one is open
+                if (in_word)
+                {
+                    *write = '\0';
+                    write++;
+                    in_word = 0;
+                }
+            }
+            else if (c == '\'')
+            {
+                // A quote starts (or continues) a word; the quote itself is not copied
+                if (start_word(argv, &argc, max_args, &in_word, write) < 0)
+                    return -1;
+                state = STATE_SINGLE_QUOTE;
+            }
+            else
+            {
+                // A regular character: start a word if needed, then copy it
+                if (start_word(argv, &argc, max_args, &in_word, write) < 0)
+                    return -1;
+                *write = c;
+                write++;
+            }
+            break;
 
-        word = strtok(NULL, " \t");
+        case STATE_SINGLE_QUOTE:
+            if (c == '\'')
+            {
+                // Closing quote: back to normal, don't copy it
+                state = STATE_NORMAL;
+            }
+            else
+            {
+                // Inside single quotes everything is literal, spaces too
+                *write = c;
+                write++;
+            }
+            break;
+        }
     }
+
+    // Close the last word, if one is still open.
+    // An unclosed quote is treated as if it were closed at the end of the line.
+    if (in_word)
+        *write = '\0';
 
     argv[argc] = NULL;
     return argc;
