@@ -4,7 +4,8 @@
 enum parse_state
 {
     STATE_NORMAL,
-    STATE_SINGLE_QUOTE
+    STATE_SINGLE_QUOTE,
+    STATE_DOUBLE_QUOTE
 };
 
 // Starts a new word at `write` unless one is already open.
@@ -48,12 +49,12 @@ int parse_input(char *input, char *argv[], int max_args)
                     in_word = 0;
                 }
             }
-            else if (c == '\'')
+            else if (c == '\'' || c == '"')
             {
                 // A quote starts (or continues) a word; the quote itself is not copied
                 if (start_word(argv, &argc, max_args, &in_word, write) < 0)
                     return -1;
-                state = STATE_SINGLE_QUOTE;
+                state = c == '\'' ? STATE_SINGLE_QUOTE : STATE_DOUBLE_QUOTE;
             }
             else
             {
@@ -74,6 +75,18 @@ int parse_input(char *input, char *argv[], int max_args)
             else
             {
                 // Inside single quotes everything is literal, spaces too
+                *write = c;
+                write++;
+            }
+            break;
+
+        case STATE_DOUBLE_QUOTE:
+            if (c == '"')
+            {
+                state = STATE_NORMAL;
+            }
+            else
+            {   
                 *write = c;
                 write++;
             }
