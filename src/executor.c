@@ -1,9 +1,10 @@
 #include "executor.h"
+#include "redirect.h"
 #include <unistd.h>
 #include <sys/wait.h>
 #include <stdio.h>
 
-int run_external(char *argv[])
+int run_external(char *argv[], const struct redirection *redir)
 {
     pid_t pid = fork();
     if (pid < 0)
@@ -14,7 +15,13 @@ int run_external(char *argv[])
     }
     else if (pid == 0)
     {
-        // Child: replace this process with the program. On success, execvp never returns.
+        // Child: replace this process with the program. 
+        if (redir != NULL && apply_redirection(redir) == -1)
+        {
+            _exit(1);
+        }
+
+        // On success, execvp never returns.
         execvp(argv[0], argv);
 
         // Reached only if execvp failed.

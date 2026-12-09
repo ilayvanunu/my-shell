@@ -3,6 +3,7 @@
 #include "builtins.h"
 #include "parser.h"
 #include "executor.h"
+#include "redirect.h"
 
 #define MAX_INPUT_SIZE 1024
 #define MAX_ARGS 64
@@ -40,6 +41,14 @@ int main(void)
       continue;
     }
 
+    struct redirection redir;
+    int is_redir = find_redirection(argv, &redir);
+    if (is_redir == -1 || argv[0] == NULL)
+    {
+      fprintf(stderr, "syntax error\n");
+      continue;
+    }
+
     // Handle builtins
     builtin_func f = find_builtin(argv[0]);
     if (f != NULL)
@@ -50,7 +59,7 @@ int main(void)
     // Handle external program
     else
     {
-      run_external(argv);
+      run_external(argv, is_redir ? &redir : NULL);
     }
   }
 
