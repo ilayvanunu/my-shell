@@ -53,7 +53,7 @@ int main(void)
     builtin_func f = find_builtin(argv[0]);
     if (f != NULL)
     {
-      f(argv);
+      run_builtin(f, argv, is_redir ? &redir : NULL);
     }
 
     // Handle external program
