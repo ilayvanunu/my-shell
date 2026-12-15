@@ -1,5 +1,6 @@
 #include "parser.h"
 #include <stddef.h>
+#include <string.h>
 
 enum parse_state
 {
@@ -114,11 +115,10 @@ int parse_input(char *input, char *argv[], int max_args)
                     *write = c;
                     write++;
                 }
-                
             }
             // Anything else is literal
             else
-            {   
+            {
                 *write = c;
                 write++;
             }
@@ -133,4 +133,22 @@ int parse_input(char *input, char *argv[], int max_args)
 
     argv[argc] = NULL;
     return argc;
+}
+
+int find_pipe(char *argv[])
+{
+    for (int i = 0; argv[i] != NULL; i++)
+    {
+        if (strcmp(argv[i], "|") == 0)
+        {
+            if (i == 0 || argv[i+1] == NULL)
+            {
+                return -1;
+            }
+            
+            argv[i] = NULL;
+            return i + 1;
+        }
+    }
+    return 0;
 }

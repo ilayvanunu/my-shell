@@ -41,6 +41,18 @@ int main(void)
       continue;
     }
 
+    int right = find_pipe(argv);
+    if (right == -1)
+    {
+      fprintf(stderr, "syntax error\n");
+      continue;
+    }
+    if (right > 0)
+    {
+      run_pipeline(argv, &argv[right]);
+      continue;
+    }
+
     struct redirection redir;
     int is_redir = find_redirection(argv, &redir);
     if (is_redir == -1 || argv[0] == NULL)
