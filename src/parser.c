@@ -135,20 +135,39 @@ int parse_input(char *input, char *argv[], int max_args)
     return argc;
 }
 
-int find_pipe(char *argv[])
+int split_pipeline(char *argv[], char **cmds[], int max_cmds)
 {
+    // The first command always starts at argv[0]
+    cmds[0] = argv;
+    int cmds_count = 1;
+
+    // The loop condition checks argv[i] after i++, so it never stops on the NULL
+    // written below at argv[i]: only on the real NULL at the end of argv.
     for (int i = 0; argv[i] != NULL; i++)
     {
         if (strcmp(argv[i], "|") == 0)
         {
-            if (i == 0 || argv[i+1] == NULL)
+            // Syntax error if a command would be empty:
+            // - i == 0: nothing before the first | ("| b")
+            // - argv[i-1] == NULL: the previous word was a | we already replaced with NULL ("a | | b")
+            // - argv[i+1] == NULL: nothing after the | ("a |")
+            if (i == 0 || argv[i-1] == NULL || argv[i+1] == NULL)
             {
                 return -1;
             }
-            
-            argv[i] = NULL;
-            return i + 1;
+
+            // Too many commands: checked before writing, so cmds never overflows
+            if (cmds_count >= max_cmds)
+            {
+                return -1;
+            }
+
+            argv[i] = NULL;                  // ends the previous command
+            cmds[cmds_count] = &argv[i+1];   // the next command starts after the |
+            cmds_count++;
         }
     }
-    return 0;
+
+    // A single command means there was no pipe
+    return cmds_count > 1 ? cmds_count : 0;
 }

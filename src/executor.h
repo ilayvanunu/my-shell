@@ -17,12 +17,14 @@ int run_external(char *argv[], const struct redirection *redir);
 // Returns the builtin's exit status, or 1 if the redirection could not be set up.
 int run_builtin(builtin_func f, char *argv[], const struct redirection *redir);
 
-// Runs two external programs connected by a pipe (left | right) and waits for both.
-// left and right must be NULL-terminated and non-empty (find_pipe guarantees this).
-// Returns the exit status of the right command (like bash),
-// or 1 if the pipe or a fork could not be created.
-// Limitations: exactly two commands, no redirections inside the pipeline,
+// Runs 'count' commands as a pipeline (cmd1 | cmd2 | ... | cmdN): all of them run
+// at the same time, each one's stdout connected to the next one's stdin by a pipe.
+// Waits for all of them before returning.
+// Each cmds[i] must be NULL-terminated and non-empty (split_pipeline guarantees this).
+// Returns the exit status of the last command (like bash),
+// or 1 if a pipe or a fork failed (the commands already started are still waited for).
+// Limitations: no redirections inside the pipeline,
 // and builtins are not run as builtins (they are looked up in PATH instead).
-int run_pipeline(char *left[], char *right[]);
+int run_pipeline(char **cmds[], int count);
 
 #endif

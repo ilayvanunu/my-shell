@@ -7,6 +7,7 @@
 
 #define MAX_INPUT_SIZE 1024
 #define MAX_ARGS 64
+#define MAX_CMDS 16
 
 int main(void)
 {
@@ -41,15 +42,17 @@ int main(void)
       continue;
     }
 
-    int right = find_pipe(argv);
-    if (right == -1)
+    // Handle pipeline
+    char **cmds[MAX_CMDS];
+    int num_of_cmds = split_pipeline(argv, cmds, MAX_CMDS);
+    if (num_of_cmds == -1)
     {
       fprintf(stderr, "syntax error\n");
       continue;
     }
-    if (right > 0)
+    if (num_of_cmds > 0)
     {
-      run_pipeline(argv, &argv[right]);
+      run_pipeline(cmds, num_of_cmds);
       continue;
     }
 
