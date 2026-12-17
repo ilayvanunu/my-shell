@@ -86,7 +86,7 @@ int run_builtin(builtin_func f, char *argv[], const struct redirection *redir)
     return exit_status;
 }
 
-int run_pipeline(char **cmds[], int count)
+int run_pipeline(char **cmds[], const struct redirection *redirs[], int count)
 {
     // Read end of the previous command's pipe: the next command's stdin.
     // It is the only fd kept between iterations; -1 means "no previous pipe".
@@ -152,6 +152,12 @@ int run_pipeline(char **cmds[], int count)
                 // otherwise the next command never sees EOF and the shell hangs.
                 close(fds[0]);
                 close(fds[1]);
+            }
+            // Redirection after the pipe setup: the last dup2 onto an fd wins,
+            // so "> file" overrides the pipe. apply_redirection prints its own error.
+            if (redirs[i] != NULL && apply_redirection(redirs[i]) == -1)
+            {
+                _exit(1);
             }
             exec_command(cmds[i]);
         }

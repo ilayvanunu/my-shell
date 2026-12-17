@@ -9,6 +9,25 @@
 #define MAX_ARGS 64
 #define MAX_CMDS 16
 
+// For each of the 'count' commands, looks for a redirection and cuts it out of cmds[i].
+// Fills redirs[i] and sets redir_ptrs[i] to &redirs[i], or to NULL if there is none.
+// Returns 0, or -1 on a syntax error (a bad redirection, or a command that is only
+// a redirection, e.g. "> out | wc").
+static int find_pipeline_redirections(char **cmds[], int count, 
+                                      struct redirection redirs[], 
+                                      const struct redirection *redir_ptrs[])
+{
+  for (int i = 0; i < count; i++)
+  {
+    int found = find_redirection(cmds[i], &redirs[i]);
+    if (found == -1 || cmds[i][0] == NULL)
+      return -1;
+
+    redir_ptrs[i] = found ? &redirs[i] : NULL;
+  }
+  return 0;
+}
+
 int main(void)
 {
   // Flush after every printf
@@ -52,7 +71,17 @@ int main(void)
     }
     if (num_of_cmds > 0)
     {
-      run_pipeline(cmds, num_of_cmds);
+      // Find every command's redirection before starting any command,
+      // so a syntax error stops the whole pipeline before anything runs
+      struct redirection redirs[MAX_CMDS];             // storage, one per command
+      const struct redirection *redir_ptrs[MAX_CMDS];  // &redirs[i], or NULL if none
+      if (find_pipeline_redirections(cmds, num_of_cmds, redirs, redir_ptrs) == -1)
+      {
+        fprintf(stderr, "syntax error\n");
+        continue;
+      }
+      
+      run_pipeline(cmds, redir_ptrs, num_of_cmds);
       continue;
     }
 
