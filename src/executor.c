@@ -5,9 +5,15 @@
 #include <sys/wait.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <signal.h>
 
 [[noreturn]] static void exec_command(char *argv[])
 {
+    // The child inherited the shell's Ctrl-C handler: restore the default (die),
+    // so Ctrl-C stops the program. exec would reset a handler by itself, but a
+    // Ctrl-C between fork and exec would still run the shell's handler here.
+    signal(SIGINT, SIG_DFL);
+
     // On success, execvp never returns.
     execvp(argv[0], argv);
 
